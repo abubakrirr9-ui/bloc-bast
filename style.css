@@ -1,0 +1,570 @@
+:root {
+    --bg-gradient: linear-gradient(135deg, #161b33 0%, #241b4b 50%, #141932 100%);
+    --board-bg: #101428;
+    --board-border: #2e3866;
+    --cell-empty: #1b2240;
+    --cell-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45);
+    --text-primary: #ffffff;
+    --text-secondary: #9aa7d6;
+    --gold: #ffd166;
+    --cell-gap: 4px;
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-gradient);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text-primary);
+    touch-action: none;
+}
+
+.game-container {
+    max-width: 480px;
+    height: 100dvh;
+    margin: 0 auto;
+    padding: 14px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* --- Верхняя панель --- */
+.header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.score-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    min-width: 105px;
+}
+
+.crown-icon {
+    font-size: 1.35rem;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+}
+
+.score-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.score-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+}
+
+.score-value {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--gold);
+}
+
+.current-score-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.current-score {
+    font-size: 2.5rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    transition: transform 0.15s ease;
+}
+
+.current-score.bump {
+    transform: scale(1.18);
+}
+
+.combo-badge {
+    position: absolute;
+    bottom: -18px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #fff;
+    background: linear-gradient(90deg, #ff5e7e, #ff9944);
+    padding: 2px 8px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(255, 94, 126, 0.5);
+    white-space: nowrap;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.combo-badge.hidden {
+    opacity: 0;
+    transform: scale(0.8);
+    pointer-events: none;
+}
+
+.controls {
+    display: flex;
+    gap: 8px;
+}
+
+.icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s ease, background 0.2s ease;
+}
+
+.icon-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.icon-btn:active {
+    transform: scale(0.92);
+}
+
+/* --- Игровое поле --- */
+.board-wrapper {
+    position: relative;
+    width: min(92vw, 400px, 52dvh);
+    aspect-ratio: 1 / 1;
+    background: var(--board-bg);
+    padding: 8px;
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--board-border);
+    box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.55),
+        inset 0 0 20px rgba(0, 0, 0, 0.4);
+}
+
+.board {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    gap: var(--cell-gap);
+}
+
+.cell {
+    width: 100%;
+    height: 100%;
+    background: var(--cell-empty);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--cell-shadow);
+    position: relative;
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+/* --- Стили объёмных цветных блоков --- */
+.block-tile {
+    border-radius: var(--radius-sm);
+    position: relative;
+    box-shadow:
+        inset 0 3px 2px rgba(255, 255, 255, 0.42),
+        inset 0 -3px 3px rgba(0, 0, 0, 0.32),
+        0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.block-tile::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    pointer-events: none;
+}
+
+/* Цветовая палитра блоков (как в оригинальном Block Blast) */
+.color-red {
+    background: linear-gradient(145deg, #ff5964, #d92638);
+}
+.color-orange {
+    background: linear-gradient(145deg, #ff9f1c, #e06d06);
+}
+.color-yellow {
+    background: linear-gradient(145deg, #ffd166, #e5a50a);
+}
+.color-green {
+    background: linear-gradient(145deg, #2ec4b6, #178a7f);
+}
+.color-lime {
+    background: linear-gradient(145deg, #6ede5a, #38a828);
+}
+.color-cyan {
+    background: linear-gradient(145deg, #38bdf8, #0284c7);
+}
+.color-blue {
+    background: linear-gradient(145deg, #4f7cff, #274bdb);
+}
+.color-purple {
+    background: linear-gradient(145deg, #a855f7, #7322c4);
+}
+
+/* Предпросмотр установки (Ghost) */
+.cell.ghost {
+    opacity: 0.48;
+    transform: scale(0.95);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+}
+
+/* Подсветка линий, готовых к исчезновению */
+.cell.will-clear {
+    filter: brightness(1.35) saturate(1.2);
+    box-shadow:
+        0 0 12px rgba(255, 255, 255, 0.75),
+        inset 0 0 8px rgba(255, 255, 255, 0.8);
+    animation: pulseClear 0.55s infinite alternate;
+}
+
+@keyframes pulseClear {
+    from { transform: scale(0.96); }
+    to { transform: scale(1.03); }
+}
+
+/* Анимация установки блока */
+.cell.pop-in {
+    animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes popIn {
+    0% { transform: scale(0.6); }
+    70% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+/* Анимация исчезновения линии */
+.cell.clearing {
+    animation: clearFlash 0.34s ease-out forwards;
+    z-index: 5;
+}
+
+@keyframes clearFlash {
+    0% {
+        transform: scale(1);
+        filter: brightness(1.8);
+        opacity: 1;
+    }
+    45% {
+        transform: scale(1.15);
+        filter: brightness(2.2);
+        opacity: 0.95;
+    }
+    100% {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+
+/* --- Слой визуальных эффектов --- */
+.fx-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 20;
+}
+
+.floating-text {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-weight: 900;
+    font-size: 1.35rem;
+    color: #fff;
+    text-shadow:
+        0 2px 0 #161b33,
+        0 4px 12px rgba(0, 0, 0, 0.7);
+    white-space: nowrap;
+    animation: floatUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.floating-text.combo-text {
+    font-size: 1.65rem;
+    background: linear-gradient(180deg, #fff3b0 0%, #ff9f1c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75));
+}
+
+@keyframes floatUp {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -20%) scale(0.6);
+    }
+    20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.15);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -155%) scale(0.95);
+    }
+}
+
+.particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    animation: particleFly 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes particleFly {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(0deg);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.2) rotate(180deg);
+    }
+}
+
+/* --- Нижний док с 3 фигурами --- */
+.dock {
+    width: 100%;
+    height: 132px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    align-items: center;
+    justify-items: center;
+    padding: 8px 4px;
+}
+
+.slot {
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: grab;
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.slot:hover:not(.empty):not(.unplayable) {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.slot.empty {
+    cursor: default;
+}
+
+.slot.unplayable .piece-preview {
+    opacity: 0.35;
+    filter: grayscale(0.45);
+}
+
+.piece-preview {
+    display: grid;
+    gap: 3px;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
+    animation: spawnPiece 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes spawnPiece {
+    0% {
+        transform: scale(0.2);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.piece-preview.dragging-source {
+    opacity: 0.15;
+    transform: scale(0.85);
+}
+
+/* Перетаскиваемая фигура (Floating Drag Element) */
+.drag-piece {
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: grid;
+    gap: var(--cell-gap);
+    pointer-events: none;
+    z-index: 1000;
+    filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.55));
+    will-change: transform;
+}
+
+/* --- Модальное окно Game Over --- */
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 13, 28, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    padding: 20px;
+    opacity: 1;
+    transition: opacity 0.28s ease;
+}
+
+.modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 340px;
+    background: linear-gradient(165deg, #232b52 0%, #151a36 100%);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    border-radius: 24px;
+    padding: 28px 24px;
+    text-align: center;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+    transform: scale(1);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal.hidden .modal-content {
+    transform: scale(0.85);
+}
+
+.modal-title {
+    font-size: 1.9rem;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    background: linear-gradient(180deg, #ffffff 0%, #b8c6ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+}
+
+.modal-subtitle {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-bottom: 22px;
+}
+
+.modal-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: rgba(0, 0, 0, 0.28);
+    border-radius: 16px;
+    padding: 16px 12px;
+    margin-bottom: 18px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stat-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 900;
+}
+
+.stat-value.gold {
+    color: var(--gold);
+}
+
+.stat-divider {
+    width: 1px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.new-record {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 18px;
+    animation: pulseClear 0.6s infinite alternate;
+}
+
+.new-record.hidden {
+    display: none;
+}
+
+.play-again-btn {
+    width: 100%;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #38bdf8 0%, #4f7cff 100%);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(79, 124, 255, 0.45);
+    transition: transform 0.12s ease, filter 0.2s ease;
+}
+
+.play-again-btn:hover {
+    filter: brightness(1.08);
+}
+
+.play-again-btn:active {
+    transform: scale(0.96);
+}
+
+/* Адаптация для маленьких экранов */
+@media (max-height: 640px) {
+    .game-container {
+        padding: 8px 12px 12px;
+    }
+    .current-score {
+        font-size: 2rem;
+    }
+    .dock {
+        height: 108px;
+    }
+}

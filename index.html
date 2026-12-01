@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Block Blast</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Верхняя панель: рекорды, текущий счёт, кнопки -->
+        <header class="header">
+            <div class="score-box best-box">
+                <div class="crown-icon">👑</div>
+                <div class="score-info">
+                    <span class="score-label">РЕКОРД</span>
+                    <span id="best-score" class="score-value">0</span>
+                </div>
+            </div>
+
+            <div class="current-score-container">
+                <div id="current-score" class="current-score">0</div>
+                <div id="combo-badge" class="combo-badge hidden">COMBO x2</div>
+            </div>
+
+            <div class="controls">
+                <button id="sound-btn" class="icon-btn" title="Звук" aria-label="Переключить звук">
+                    🔊
+                </button>
+                <button id="restart-btn" class="icon-btn" title="Заново" aria-label="Начать заново">
+                    ↻
+                </button>
+            </div>
+        </header>
+
+        <!-- Игровое поле 8x8 -->
+        <main class="board-wrapper">
+            <div id="board" class="board"></div>
+            <!-- Слой для визуальных эффектов (всплывающие очки и частицы) -->
+            <div id="fx-layer" class="fx-layer"></div>
+        </main>
+
+        <!-- Нижняя панель с 3 фигурами -->
+        <footer class="dock">
+            <div class="slot" data-slot="0"></div>
+            <div class="slot" data-slot="1"></div>
+            <div class="slot" data-slot="2"></div>
+        </footer>
+    </div>
+
+    <!-- Экран окончания игры (Game Over) -->
+    <div id="game-over-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 class="modal-title">НЕТ ХОДОВ!</h2>
+            <p class="modal-subtitle">Игра окончена</p>
+
+            <div class="modal-stats">
+                <div class="stat-item">
+                    <span class="stat-label">СЧЁТ</span>
+                    <span id="final-score" class="stat-value">0</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-label">РЕКОРД</span>
+                    <span id="final-best" class="stat-value gold">0</span>
+                </div>
+            </div>
+
+            <div id="new-record-banner" class="new-record hidden">🎉 НОВЫЙ РЕКОРД! 🎉</div>
+
+            <button id="play-again-btn" class="play-again-btn">ИГРАТЬ СНОВА</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
